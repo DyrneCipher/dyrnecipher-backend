@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Card — DyrneCipher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#010102;--card:#0f1011;--border:rgba(255,255,255,0.06);--text:#d0d6e0;--text-primary:#f7f8f8;--text-dim:#62666d;--accent:#C9A84C;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;line-height:1.6}
+.container{max-width:480px;margin:0 auto;padding:40px 24px;text-align:center;width:100%;box-sizing:border-box}
+.nav{margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;text-align:left}
+.nav a{color:var(--text-dim);font-size:13px;text-decoration:none}
+.card-display{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:48px 32px;margin-bottom:24px}
+.card-display .symbol{font-size:56px;color:var(--accent);margin-bottom:20px;opacity:.7}
+.card-display h1{font-size:24px;color:var(--text-primary);margin-bottom:16px;line-height:1.3}
+.card-display .meaning{font-size:15px;line-height:1.8;color:var(--text)}
+.card-display .date{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim);margin-top:28px}
+.login-prompt{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:48px 32px}
+.login-prompt p{margin-bottom:20px;color:var(--text);font-size:15px}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);font-size:14px;font-weight:500;padding:12px 28px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;margin:4px;width:100%;text-align:center;box-sizing:border-box}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+small{font-size:12px;color:var(--text-dim);display:block;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="nav"><a href="/">Home</a><a href="/account">Account</a></div>
+<div id="content">
+<div class="login-prompt">
+<p>Sign in today. Your card is waiting.</p>
+<a href="/login" class="btn">Sign In</a>
+<a href="/signup" class="btn btn-outline">Create Account</a>
+</div>
+</div>
+</div>
+<script>
+const token=localStorage.getItem('dc_token');
+if(!token){window.location.href='/login';}
+fetch('/api/daily',{headers:{'Authorization':'Bearer '+token}})
+.then(r=>r.json()).then(d=>{
+const c=d.card;
+document.getElementById('content').innerHTML=
+`<div class="card-display">
+<div class="symbol">🂠</div>
+<h1>${c.card_name}</h1>
+<p class="meaning">${c.card_meaning}</p>
+<p class="date">${c.drawn_date||new Date().toISOString().split('T')[0]}</p>
+</div>
+<small>One card per day, seeded to your account. Not random — yours alone. Come back tomorrow.</small>`;
+}).catch(()=>{window.location.href='/login';});
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Arcane Key — DyrneCipher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#010102;--surface:#08090a;--card:#0f1011;--border:rgba(255,255,255,0.06);--text:#d0d6e0;--text-primary:#f7f8f8;--text-dim:#62666d;--accent:#C9A84C;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+.container{max-width:640px;margin:0 auto;padding:40px 24px}
+.progress{height:2px;background:var(--border);margin-bottom:40px;border-radius:1px;overflow:hidden}
+.progress-bar{height:100%;background:var(--accent);border-radius:1px;transition:width 0.4s ease}
+label{display:block;font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin-bottom:12px}
+.q{font-size:20px;font-weight:500;color:var(--text-primary);margin-bottom:8px;line-height:1.3}
+.sub{font-size:14px;color:var(--text-dim);margin-bottom:28px;line-height:1.5}
+.options{display:flex;flex-direction:column;gap:8px}
+.opt{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 18px;cursor:pointer;transition:all 0.2s;color:var(--text);font-size:14px;line-height:1.5}
+.opt:hover{border-color:var(--accent);background:rgba(201,168,76,0.04)}
+.opt.sel{border-color:var(--accent);background:rgba(201,168,76,0.08);color:var(--text-primary)}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);font-size:14px;font-weight:500;padding:12px 28px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;margin-top:24px;width:100%;text-align:center;transition:background-color 0.2s ease;box-sizing:border-box}
+.btn:hover{background:#DBB05C}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.thank{text-align:center;padding:40px 0}
+.thank h1{font-size:24px;color:var(--text-primary);margin-bottom:12px}
+.res{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:20px}
+.res h2{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:10px}
+.res p{font-size:14px;line-height:1.7;margin-bottom:8px;color:var(--text)}
+.res .practice{background:rgba(201,168,76,0.1);border-left:3px solid var(--accent);padding:16px;border-radius:4px;margin-top:16px}
+.res .practice h3{font-size:13px;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+small{font-size:12px;color:var(--text-dim);display:block;margin-top:20px;text-align:center}
+.nav{margin-bottom:28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.nav a{color:var(--text-dim);font-size:13px;text-decoration:none}
+.nav a:hover{color:var(--text)}
+.nav-right{display:flex;gap:16px;align-items:center}
+.footer{text-align:center;padding:40px 0;font-size:13px;color:var(--text-dim)}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="nav">
+    <a href="/">← Home</a>
+    <div class="nav-right"><a href="/daily">Daily</a><a href="/account">Account</a><a href="/pricing">Pricing</a></div>
+</div>
+<div class="progress"><div class="progress-bar" id="progress" style="width:10%"></div></div>
+<div id="quiz"></div>
+</div>
+<script>
+const Q=[
+{id:"category",l:"Question 1 — The Gate",q:"What's the question you can't stop thinking about?",opts:[
+{value:"love",label:"💔 Love / Relationships"},{value:"career",label:"⚙️ Career / Purpose"},{value:"money",label:"◆ Money / Security"},
+{value:"spiritual",label:"△ Spiritual Practice / Path"},{value:"blocked",label:"⊗ Blocked / Stuck"},{value:"decision",label:"◈ Decision / Crossroads"},{value:"other",label:"⊛ Other"}]},
+{id:"feeling",l:"Question 2 — The State",q:"What are you feeling right now?",opts:[
+{value:"frustrated",label:"Frustrated — same thing keeps happening"},{value:"uncertain",label:"Uncertain — don't know which way"},
+{value:"ready",label:"Ready — prepared for whatever comes"},{value:"grieving",label:"Grieving — something ended"},
+{value:"building",label:"Building — something new taking shape"},{value:"waiting",label:"Waiting — between, nothing's moving"}]},
+{id:"pattern",l:"Question 3 — The Pattern",q:"Which sounds most like your situation?",opts:[
+{value:"same",label:"I keep attracting the same thing"},{value:"decide",label:"Multiple options, can't decide"},
+{value:"afraid",label:"I know what to do but I'm afraid"},{value:"ended",label:"Something ended — don't know who I am"},
+{value:"good",label:"Going well but I don't trust it"},{value:"nothing",label:"Doing everything right but nothing changes"}]},
+{id:"mask",l:"Question 4 — The Mask",q:"What do people think your situation is?",opts:[
+{value:"great",label:"They think I'm doing great"},{value:"struggling",label:"They think I'm struggling"},
+{value:"unknown",label:"They don't really know"},{value:"figured_out",label:"They think I figured it all out"},{value:"stuck",label:"They think I'm stuck"}]},
+{id:"core",l:"Question 5 — The Fear",q:"What are you actually afraid of?",opts:[
+{value:"losing",label:"Losing what I've built"},{value:"choosing",label:"Making the wrong choice"},
+{value:"being_seen",label:"Being fully seen as I am"},{value:"power",label:"My own power — what it would demand"},
+{value:"nothing",label:"That there is nothing beneath the fear"},{value:"everything",label:"That everything I want is possible"}]},
+{id:"rune",l:"Question 6 — The Rune",q:"Which symbol speaks to you most right now?",opts:[
+{value:"dagaz",label:"ᛞ — Door. Light breaking through."},{value:"yr",label:"ᛣ — Bow. The steady hand."},
+{value:"rad",label:"ᚱ — Journey. The path forward."},{value:"nyd",label:"ᚾ — Necessity. The unspeakable thing."},
+{value:"oh",label:"ᛖ — Bond. Two figures joined."},{value:"algiz",label:"ᛉ — Elk. Protection that grows."}]},
+{id:"element",l:"Question 7 — The Element",q:"If your situation had an element?",opts:[
+{value:"fire",label:"Fire — burning, transforming"},{value:"water",label:"Water — flowing, drowning"},
+{value:"air",label:"Air — thinking, scattering"},{value:"earth",label:"Earth — stuck, building"},
+{value:"chaos",label:"All at once — the crucible"},{value:"void",label:"None — stillness, waiting"}]},
+{id:"willingness",l:"Question 8 — The Commitment",q:"What are you actually willing to do?",opts:[
+{value:"practice",label:"A 7-day practice if given the steps"},{value:"talk",label:"Talk to someone who understands"},
+{value:"study",label:"Understand the pattern first"},{value:"act",label:"Make a hard decision"},
+{value:"release",label:"Let go of something"},{value:"wait",label:"I'm not ready yet — just show me"}]},
+{id:"depth",l:"Question 9 — The Depth",q:"How deep do you want this to go?",opts:[
+{value:"surface",label:"Overview — the key points"},{value:"medium",label:"Medium — pattern and what to do"},
+{value:"deep",label:"Deep — full correspondence mapping"},{value:"fullest",label:"Fullest — all three layers"}]},
+{id:"name",l:"Question 10 — The Name",q:"What should this call you?",isText:true,placeholder:"Seeker"}];
+let A={},cq=0;
+function render(){
+const q=Q[cq],p=((cq+1)/Q.length)*100;
+document.getElementById('progress').style.width=p+'%';
+let h=`<label>${q.l}</label><div class="q">${q.q}</div>`;
+if(q.isText){
+h+=`<input type="text" id="ai" class="opt" style="width:100%;text-align:left;cursor:text" placeholder="${q.placeholder}" onkeypress="if(event.key==='Enter')sel('${q.id}',document.getElementById('ai').value||'Seeker')">`;
+h+=`<button class="btn" onclick="sel('${q.id}',document.getElementById('ai').value||'Seeker')">Get My Reading</button>`;
+}else{
+h+='<div class="options">';
+q.opts.forEach(o=>{h+=`<div class="opt${A[q.id]===o.value?' sel':''}" onclick="sel('${q.id}','${o.value}')">${o.label}</div>`});
+h+='</div>';
+if(cq>0)h+=`<button class="btn btn-outline" style="margin-top:8px" onclick="back()">Back</button>`;
+}
+document.getElementById('quiz').innerHTML=h;
+}
+function sel(k,v){A[k]=v;if(cq<Q.length-1){cq++;render();}else{submitQ();}}
+function back(){if(cq>0){cq--;render();}}
+function getToken(){return localStorage.getItem('dc_token')||'';}
+function submitQ(){
+document.getElementById('quiz').innerHTML=`<div class="thank"><h1>Calculating your Key...</h1><p class="sub" style="margin-bottom:32px">Mapping your pattern across the Tree of Life.</p></div>`;
+document.getElementById('progress').style.width='100%';
+fetch('/api/quiz/submit',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+getToken()},body:JSON.stringify({name:A.name||'Seeker',answers:A})})
+.then(r=>{if(r.status===401){window.location.href='/login';return '{}';}return r.json();})
+.then(d=>{if(d.result)showR(d);})
+.catch(()=>{document.getElementById('quiz').innerHTML=`<div class="thank"><h1>The cipher is ready.</h1><p class="sub">Book a full Cipher Reading.</p><a href="/pricing" class="btn">Book — £47</a></div>`;});
+}
+function showR(d){
+const r=d.result,t=d.tier||'free';
+let h=`<label>Your Arcane Key</label><h1 style="font-size:22px;color:var(--text-primary);margin-bottom:6px">${d.name}</h1>`;
+h+=`<p class="sub" style="margin-bottom:28px">${r.sephirah.name} (${r.sephirah.number}) · ${r.sephirah.planet} · ${r.sephirah.element}</p>`;
+h+=`<div class="res"><h2>☉ Layer 1 — Truth</h2><p>${r.layers.truth.replace(/\\n/g,'<br>')}</p></div>`;
+if(t!=='free'){
+h+=`<div class="res"><h2>⊗ Layer 2 — Care</h2><p>${r.layers.care.replace(/\\n/g,'<br>')}</p></div>`;
+h+=`<div class="res"><h2>ᚾ Layer 3 — Speech</h2><div class="practice"><h3>Your 7-Day Practice</h3><p>${r.layers.speech.replace(/\\n/g,'<br>')}</p></div></div>`;
+}else{
+h+=`<div class="res"><h2>⊗ Layer 2 — Care</h2><p style="color:var(--text-dim)"> Upgrade to Basic to unlock the psychological depth layer. <a href="/pricing" style="color:#C9A84C">Upgrade →</a></p></div>`;
+h+=`<div class="res"><h2>ᚾ Layer 3 — Speech</h2><p style="color:var(--text-dim)"> Upgrade to Basic to unlock your 7-day practice. <a href="/pricing" style="color:#C9A84C">Upgrade →</a></p></div>`;
+}
+h+=`<div style="text-align:center;margin-top:32px"><p style="font-size:17px;color:var(--text-primary);margin-bottom:8px"><strong>Want the full diagnostic?</strong></p><p style="font-size:14px;color:var(--text-dim);margin-bottom:16px">1,000+ words, fully sourced, in 48 hours.</p><a href="/pricing" class="btn">Book a Cipher Reading — £47</a><small>Sourced from: Waite's Pictorial Key, the Sepher Yetzirah, the Golden Dawn papers.</small></div>`;
+document.getElementById('quiz').innerHTML=h;window.scrollTo(0,0);
+}
+// Auto-redirect if not logged in
+if(!getToken()){/* allow quiz, will prompt on submit */}
+render();
+</script>
+</body>
+</html>

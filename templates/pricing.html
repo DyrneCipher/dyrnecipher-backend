@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — DyrneCipher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#010102;--card:#0f1011;--border:rgba(255,255,255,0.06);--text:#d0d6e0;--text-primary:#f7f8f8;--text-dim:#62666d;--accent:#C9A84C;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+.container{max-width:720px;margin:0 auto;padding:40px 24px}
+.nav{margin-bottom:28px;display:flex;justify-content:space-between;align-items:center}
+.nav a{color:var(--text-dim);font-size:13px;text-decoration:none}
+h1{font-size:28px;color:var(--text-primary);margin-bottom:8px;text-align:center}
+.sub{font-size:15px;color:var(--text-dim);margin-bottom:48px;text-align:center;max-width:480px;margin-left:auto;margin-right:auto}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:48px}
+.plan{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:32px 24px;text-align:center;position:relative}
+.plan.featured{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.plan .popular{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--bg);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;padding:3px 12px;border-radius:4px}
+.plan h2{font-size:18px;color:var(--text-primary);margin-bottom:4px}
+.plan .price{font-size:36px;font-weight:700;color:var(--text-primary);margin:16px 0 4px}
+.plan .price span{font-size:14px;font-weight:400;color:var(--text-dim)}
+.plan .billing{font-size:12px;color:var(--text-dim);margin-bottom:20px}
+.plan ul{text-align:left;margin:20px 0;padding:0;list-style:none}
+.plan ul li{font-size:13px;color:var(--text);padding:8px 0;border-bottom:1px solid var(--border);line-height:1.5}
+.plan ul li:last-child{border:none}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);font-size:14px;font-weight:500;padding:12px 24px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;width:100%;text-align:center;box-sizing:border-box;transition:background-color 0.2s}
+.btn:hover{background:#DBB05C}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.anchor-section{text-align:center;padding:48px 0;border-top:1px solid var(--border);margin-top:48px}
+.anchor-section h2{font-size:22px;color:var(--text-primary);margin-bottom:12px}
+.anchor-section p{font-size:15px;color:var(--text-dim);margin-bottom:24px}
+.onetime-card{background:var(--card);border:1px solid rgba(201,168,76,0.3);border-radius:12px;padding:32px;max-width:480px;margin:0 auto;text-align:center}
+.onetime-card .price{font-size:40px;font-weight:700;color:var(--accent);margin:8px 0}
+.faq{max-width:560px;margin:48px auto 0}
+.faq h3{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:8px;margin-top:24px}
+.faq p{font-size:14px;color:var(--text);line-height:1.7}
+small{font-size:12px;color:var(--text-dim);display:block;margin-top:32px;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="nav"><a href="/">Home</a><a href="/account">Account</a></div>
+
+<h1>Choose Your Depth</h1>
+<p class="sub">Free to start. Pay when you're ready to go deeper. No tricks. No walls appearing mid-reading.</p>
+
+<div class="plans">
+<div class="plan">
+<h2>Free</h2>
+<div class="price">£0<span>/forever</span></div>
+<p class="billing">No card required</p>
+<ul>
+<li>1 Arcane Key reading (Layer 1)</li>
+<li>Daily card (basic)</li>
+<li>Saving & history</li>
+</ul>
+<a href="/signup" class="btn btn-outline">Get Started</a>
+</div>
+
+<div class="plan featured">
+<div class="popular">Most Popular</div>
+<h2>Basic</h2>
+<div class="price">£7.99<span>/mo</span></div>
+<p class="billing">or £79.99/year (save 17%)</p>
+<ul>
+<li><strong>Unlimited</strong> Arcane Key readings</li>
+<li><strong>All 3 layers</strong> unlocked</li>
+<li><strong>7-day practices</strong> included</li>
+<li>Daily card + interpretation</li>
+<li>Reading history & journal</li>
+<li>Weekly correspondence lesson</li>
+</ul>
+<a href="#" class="btn" onclick="startCheckout('basic')">Start Free Trial</a>
+</div>
+
+<div class="plan">
+<h2>Pro</h2>
+<div class="price">£14.99<span>/mo</span></div>
+<p class="billing">or £149.99/year (save 17%)</p>
+<ul>
+<li>Everything in Basic, plus:</li>
+<li><strong>Custom spreads</strong></li>
+<li><strong>Correspondence course</strong></li>
+<li><strong>Early access</strong> to new features</li>
+<li>Priority reading delivery</li>
+<li>Export readings as PDF</li>
+</ul>
+<a href="#" class="btn btn-outline" onclick="startCheckout('pro')">Upgrade to Pro</a>
+</div>
+</div>
+
+<div class="anchor-section">
+<h2>The Cipher Reading — £47</h2>
+<p>A single, complete reading: full Tree of Life mapping, psychological depth, 7-day practice, Hermetic citations. Delivered in 48 hours. No subscription needed.</p>
+<a href="#" class="btn" style="max-width:280px;margin:0 auto" onclick="startCipherReading()">Book a Cipher Reading — £47</a>
+</div>
+
+<div class="faq">
+<h2 style="font-size:20px;color:var(--text-primary);margin-bottom:24px;text-align:center">Questions</h2>
+<h3>How is this different from a free tarot app?</h3>
+<p>Free tarot apps give you card meanings. We map your pattern across the Tree of Life, the classical elements, Old English runes, and the Golden Dawn correspondence system. Then we give you a 7-day practice to actually change the pattern. No other app does this.</p>
+<h3>Is this really AI? Does that make it less accurate?</h3>
+<p>A human reader brings intuition, bias, and a bad day. We bring the entire Golden DawnWaite correspondence system, applied without ego, fatigue, or agenda. The sourcing is transparent. The system is what it is.</p>
+<h3>Can I cancel anytime?</h3>
+<p>Yes. Monthly plans cancel instantly. If you paid annually, you keep access until the period ends.</p>
+</div>
+
+<small>Payments processed by Stripe. DyrneCipher Ltd. UK. All prices GBP.</small>
+</div>
+<script>
+function startCheckout(tier){
+const token=localStorage.getItem('dc_token');
+if(!token){window.location.href='/signup?redirect=/pricing';return;}
+const btn=document.querySelector('.plan.featured .btn');
+btn.textContent='...';
+fetch('/api/subscription/checkout',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({tier:tier})})
+.then(r=>r.json()).then(d=>{
+if(d.checkout_url){window.location.href=d.checkout_url;}
+else{btn.textContent='Start Free Trial';alert('Checkout unavailable. Try again later.');}
+}).catch(()=>{btn.textContent='Start Free Trial';alert('Connection error.');});
+}
+function startCipherReading(){
+const token=localStorage.getItem('dc_token');
+if(!token){window.location.href='/signup';return;}
+window.location.href='/pricing?cipher=true';
+}
+</script>
+</body>
+</html>

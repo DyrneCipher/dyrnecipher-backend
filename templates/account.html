@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account — DyrneCipher</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#010102;--card:#0f1011;--border:rgba(255,255,255,0.06);--text:#d0d6e0;--text-primary:#f7f8f8;--text-dim:#62666d;--accent:#C9A84C;--font:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',monospace}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+.container{max-width:640px;margin:0 auto;padding:40px 24px}
+.nav{margin-bottom:28px;display:flex;justify-content:space-between;align-items:center}
+.nav a{color:var(--text-dim);font-size:13px;text-align:center;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:16px}
+.card h2{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:8px}
+.card p{font-size:14px;color:var(--text)}
+.badge{display:inline-block;padding:4px 12px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;margin:8px 0}
+.badge-free{background:rgba(255,255,255,0.06);color:var(--text-dim)}
+.badge-basic{background:rgba(201,168,76,0.15);color:var(--accent)}
+.badge-pro{background:rgba(201,168,76,0.25);color:var(--accent)}
+.btn{display:inline-block;background:var(--accent);color:var(--bg);font-size:14px;font-weight:500;padding:12px 28px;border-radius:6px;border:none;cursor:pointer;text-decoration:none;margin-top:12px;width:100%;text-align:center;box-sizing:border-box}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);margin-top:8px}
+.reading-item{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px;margin-bottom:8px;cursor:pointer;transition:border-color 0.2s}
+.reading-item:hover{border-color:rgba(201,168,76,0.4)}
+.reading-item .date{font-size:11px;font-family:var(--mono);color:var(--text-dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px}
+.reading-item .preview{font-size:13px;color:var(--text)}
+.empty-state{text-align:center;padding:32px;color:var(--text-dim);font-size:14px}
+.empty-state a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="nav"><a href="/">Home</a><a href="#" onclick="logout();return false">Sign Out</a></div>
+<div id="content"><p style="color:var(--text-dim)">Loading...</p></div>
+</div>
+<script>
+const token=localStorage.getItem('dc_token');
+if(!token){window.location.href='/login';}
+function logout(){localStorage.removeItem('dc_token');window.location.href='/';}
+
+fetch('/api/auth/me',{headers:{'Authorization':'Bearer '+token}})
+.then(r=>{if(r.status===401){window.location.href='/login';return '{}';}return r.json();})
+.then(d=>{
+if(!d.user){window.location.href='/login';return;}
+const u=d.user;
+let tierLabel=u.tier||'free';
+let badgeClass='badge-free';
+if(tierLabel==='basic')badgeClass='badge-basic';
+if(tierLabel==='pro')badgeClass='badge-pro';
+document.getElementById('content').innerHTML=
+`<div class="card">
+<h2>${u.name}</h2>
+<p style="font-size:13px;color:var(--text-dim);margin-bottom:4px">${u.email}</p>
+<p style="font-size:13px;color:var(--text-dim)">Member since ${u.created_at?u.created_at.split('T')[0]:'today'}</p>
+<span class="badge ${badgeClass}">${tierLabel}</span>
+${tierLabel==='free'?`<a href="/pricing" class="btn" style="margin-top:16px">Upgrade Your Access →</a>`:''}
+</div>
+<div class="card"><h2>Reading History</h2><div id="readings"><p style="color:var(--text-dim);font-size:13px">Loading...</p></div></div>`;
+loadReadings();
+}).catch(()=>{window.location.href='/login';});
+
+function loadReadings(){
+fetch('/api/readings',{headers:{'Authorization':'Bearer '+token}})
+.then(r=>r.json()).then(d=>{
+const el=document.getElementById('readings');
+if(!d.readings||!d.readings.length){
+el.innerHTML='<div class="empty-state">No readings yet. <a href="/">Take your first quiz →</a></div>';
+return;
+}
+el.innerHTML=d.readings.map(r=>{
+const a=r.answers||{},cat=a.category||'reading';
+return `<div class="reading-item">
+<div class="date">${r.created_at?r.created_at.split('T')[0]:''} · ${cat}</div>
+<div class="preview">${r.result&&r.result.sephirah?r.result.sephirah.name+' · '+r.result.pattern.card:''}</div>
+</div>`;
+}).join('');
+}).catch(()=>{document.getElementById('readings').innerHTML='<p style="color:var(--text-dim);font-size:13px">Could not load readings.</p>';});
+}
+</script>
+</body>
+</html>
